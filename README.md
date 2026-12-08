@@ -15,7 +15,7 @@ A website that turns **one product photo and one line of text** into a finished 
 | Part | Tool |
 |---|---|
 | Website | React + Vite |
-| Ad script | Gemini (Groq as backup) |
+| Ad script | Groq (Gemini as backup) |
 | Voice | ElevenLabs with word timestamps (Gemini TTS as backup) |
 | Video | FFmpeg (ffmpeg.wasm) in the browser: `zoompan` for movement, `overlay` for timed text |
 

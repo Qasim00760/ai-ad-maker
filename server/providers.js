@@ -5,8 +5,8 @@ import { createGroqGenerator } from "./groq.js";
 const worthFallback = (err) => !(err instanceof ModelError) || err.status !== 400;
 
 /**
- * Try each provider in order. Gemini goes first; when its free quota runs out or it is overloaded,
- * the same request goes to Groq. The provider that answered is reported in the result.
+ * Try each provider in order; when the first one's free quota runs out or it is overloaded,
+ * the same request goes to the next. The provider that answered is reported in the result.
  */
 export function createFallbackGenerator(providers, { cooldownMs = 60_000, now = Date.now } = {}) {
   let last = providers[0];
@@ -37,11 +37,14 @@ export function createFallbackGenerator(providers, { cooldownMs = 60_000, now = 
   return generate;
 }
 
-/** Use every provider that has a key, Gemini first. */
+/**
+ * Use every provider that has a key. Groq goes first: in live tests it wrote the ad in under 10 seconds,
+ * while the newest Gemini Flash model often took more than 20. Gemini stays as the backup.
+ */
 export function createDefaultGenerator(env = process.env) {
   const providers = [];
-  if (env.GEMINI_API_KEY) providers.push(createGeminiGenerator({ apiKey: env.GEMINI_API_KEY, timeoutMs: Number(env.GEMINI_TIMEOUT_MS) || 20_000 }));
   if (env.GROQ_API_KEY) providers.push(createGroqGenerator({ apiKey: env.GROQ_API_KEY }));
+  if (env.GEMINI_API_KEY) providers.push(createGeminiGenerator({ apiKey: env.GEMINI_API_KEY, timeoutMs: Number(env.GEMINI_TIMEOUT_MS) || 30_000 }));
   if (!providers.length) {
     const missing = async () => {
       throw new ModelError("The server has no AI key. Add GEMINI_API_KEY or GROQ_API_KEY to .env or to the hosting settings.", 500);

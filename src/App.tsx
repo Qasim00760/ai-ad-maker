@@ -57,7 +57,7 @@ export default function App() {
       const res = await writeAd(product.trim(), previous);
       const { model, fallback, ...next } = res;
       setAd(next);
-      setAdNote(fallback ? `Written by the backup model (${model}) because the main model was busy.` : "");
+      setAdNote(fallback ? `Written by the backup model (${model}) because the first one was not available.` : "");
       // A new script means any voice made for the old one no longer matches it.
       setScriptApproved(false);
       setAudio("");
