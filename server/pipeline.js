@@ -70,7 +70,7 @@ export async function writeAd({ product, previousScript }, generate, opts = {}) 
       attempt === 0
         ? ""
         : "\nYour last answer had on-screen lines that were too long or copied whole sentences from the script. Each caption text must be 2 to 6 words, a short summary such as \"Tan, brown or black\", not a sentence from the script.\n";
-    const out = await generate({ system, prompt: prompt + note, schema: adJsonSchema, temperature: 0.85, thinkingLevel: "LOW" }, opts);
+    const out = await generate({ system, prompt: prompt + note, schema: adJsonSchema, temperature: 0.85, thinkingLevel: "MINIMAL" }, opts);
     const parsed = adSchema.safeParse(out);
     if (!parsed.success) throw new ModelError("The writer returned an incomplete ad. Try again.", 502);
     ad = parsed.data;
