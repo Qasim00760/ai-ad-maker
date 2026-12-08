@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildArgs, FPS, H, motionFilter, PRODUCT_BOX, videoLength, W } from "../src/lib/adVideo";
+import { buildArgs, CAPTION_Y, FPS, H, MAX_ZOOM, motionFilter, PRODUCT_BOX, videoLength, W } from "../src/lib/adVideo";
 
 describe("video building", () => {
   it("makes the video as long as the voice plus a short tail", () => {
@@ -33,8 +33,9 @@ describe("video building", () => {
 
   it("keeps the product clear of the title and the captions even at full zoom", () => {
     const mid = H / 2;
-    const zoomed = (y: number) => mid + (y - mid) * 1.12;
-    expect(zoomed(PRODUCT_BOX.y + PRODUCT_BOX.h)).toBeLessThan(PRODUCT_BOX.y + PRODUCT_BOX.h + 24 + 20); // caption box starts 10 px into its image
-    expect(zoomed(PRODUCT_BOX.y)).toBeGreaterThan(200);
+    const zoomed = (y: number) => mid + (y - mid) * MAX_ZOOM;
+    expect(zoomed(PRODUCT_BOX.y + PRODUCT_BOX.h) + 20).toBeLessThanOrEqual(CAPTION_Y + 10); // 20 px gap at least
+    expect(zoomed(PRODUCT_BOX.y)).toBeGreaterThan(200); // the title ends near y = 200
+    expect(CAPTION_Y + 260).toBeLessThan(H); // a three-line caption still fits
   });
 });
