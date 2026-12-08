@@ -7,8 +7,8 @@ describe("video building", () => {
   });
 
   it("zooms in, zooms out or pans over exactly the number of frames needed", () => {
-    expect(motionFilter("zoom-in", 250)).toBe(`zoompan=z='1+0.140*on/249':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=250:s=${W}x${H}:fps=${FPS}`);
-    expect(motionFilter("zoom-out", 250)).toContain("z='1.14-0.140*on/249'");
+    expect(motionFilter("zoom-in", 250)).toBe(`zoompan=z='1+0.120*on/249':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=250:s=${W}x${H}:fps=${FPS}`);
+    expect(motionFilter("zoom-out", 250)).toContain("z='1.12-0.120*on/249'");
     expect(motionFilter("pan", 250)).toContain("x='(iw-iw/zoom)*on/249'");
   });
 
@@ -31,7 +31,10 @@ describe("video building", () => {
     expect(graph).not.toContain("[c0]");
   });
 
-  it("keeps captions below the product", () => {
-    expect(PRODUCT_BOX.y + PRODUCT_BOX.h).toBeLessThan(1000);
+  it("keeps the product clear of the title and the captions even at full zoom", () => {
+    const mid = H / 2;
+    const zoomed = (y: number) => mid + (y - mid) * 1.12;
+    expect(zoomed(PRODUCT_BOX.y + PRODUCT_BOX.h)).toBeLessThan(PRODUCT_BOX.y + PRODUCT_BOX.h + 24 + 20); // caption box starts 10 px into its image
+    expect(zoomed(PRODUCT_BOX.y)).toBeGreaterThan(200);
   });
 });
