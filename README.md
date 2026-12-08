@@ -10,6 +10,18 @@ A website that turns **one product photo and one line of text** into a finished 
 
 **Live:** see the link in the repository description.
 
+## Sample ads
+
+Made on the live site from three different product photos and one line each:
+
+| Video | Product line | Voice | Camera |
+|---|---|---|---|
+| [sample-1-leather-wallet.mp4](examples/sample-1-leather-wallet.mp4) | Handmade leather wallet, three colours: tan, brown and black, Rs 2,500 | Sarah | Slow zoom in |
+| [sample-2-gajar-halwa.mp4](examples/sample-2-gajar-halwa.mp4) | Fresh homemade gajar halwa with dry fruits, 1 kg box, Rs 1,200 | George | Pan across |
+| [sample-3-embroidered-kurti.mp4](examples/sample-3-embroidered-kurti.mp4) | Hand embroidered white cotton kurti, sizes S to XL, Rs 3,500 | Sarah | Slow zoom out |
+
+On the live site each ad took about 5 to 15 seconds for the script, 2 to 3 seconds for the voice and about 50 seconds to build the video in the browser.
+
 ## How it works
 
 | Part | Tool |
@@ -46,5 +58,6 @@ server/pipeline.js       asks the model for the ad and checks the on-screen line
 server/elevenlabs.js     voice with timestamps
 server/timing.js         turns timestamps into start and end times for each line
 prompts/                 the instructions given to the model
-tests/                   29 tests for the server, timing and the FFmpeg command
+examples/                the three sample ads
+tests/                   30 tests for the server, timing and the FFmpeg command
 ```
