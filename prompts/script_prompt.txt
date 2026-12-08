@@ -1,0 +1,7 @@
+Write the video ad for this product.
+
+<product>
+{{product}}
+</product>
+{{retry_note}}
+Return JSON matching the given schema.

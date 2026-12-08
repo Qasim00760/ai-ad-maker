@@ -1,0 +1,38 @@
+{
+  "name": "ai-ad-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns one product photo and one line of text into a finished advertisement video: writes the ad script, speaks it, then builds a moving video with timed on-screen text, with an approve/try-again step at every stage.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/copy-ffmpeg.js && concurrently -k -n api,web \"node --watch --env-file-if-exists=.env server/index.js\" \"vite\"",
+    "build": "node scripts/copy-ffmpeg.js && tsc -p tsconfig.json && vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@google/genai": "^3.6.1",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "supertest": "^7.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
