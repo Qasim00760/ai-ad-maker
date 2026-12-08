@@ -87,7 +87,7 @@ export default function App() {
       setVoiceWarn(Boolean(res.fallback));
       setVoiceNote(
         res.fallback
-          ? `Voice by ${res.provider}, because ElevenLabs was not available (${res.fallback}). Text timing is estimated.`
+          ? `Voice by ${res.provider}, because ElevenLabs was not available: ${res.fallback.replace(/\.$/, "")}. The text timing is estimated.`
           : `Voice by ${res.provider}.`,
       );
     } catch (err) {

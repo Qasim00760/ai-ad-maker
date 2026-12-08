@@ -87,7 +87,7 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 }
 
 /** Where the product sits on the base frame (in output pixels). Captions stay outside this box. */
-export const PRODUCT_BOX = { x: 60, y: 250, w: 600, h: 720 };
+export const PRODUCT_BOX = { x: 60, y: 270, w: 600, h: 660 };
 
 /** Background, blurred cover of the photo, plus the product whole and sharp in the middle. */
 export async function drawBaseFrame(photo: string): Promise<Blob> {
@@ -227,7 +227,7 @@ async function drawEndCard(price: string | undefined, cta: string): Promise<Blob
 /** FFmpeg zoompan expressions for each camera move. `n` is the number of frames. */
 export function motionFilter(motion: Motion, frames: number): string {
   const n = Math.max(frames - 1, 1);
-  const zmax = 1.14;
+  const zmax = 1.12; // small enough that the zoomed product never reaches the title or the captions
   const zoomIn = `1+${(zmax - 1).toFixed(3)}*on/${n}`;
   const zoomOut = `${zmax}-${(zmax - 1).toFixed(3)}*on/${n}`;
   const center = { x: "iw/2-(iw/zoom/2)", y: "ih/2-(ih/zoom/2)" };
@@ -237,7 +237,7 @@ export function motionFilter(motion: Motion, frames: number): string {
       : motion === "zoom-out"
         ? [zoomOut, center.x, center.y]
         : // pan: a steady 1.12 zoom that drifts from the left edge to the right edge
-          ["1.12", `(iw-iw/zoom)*on/${n}`, center.y];
+          ["1.1", `(iw-iw/zoom)*on/${n}`, center.y];
   return `zoompan=z='${z}':x='${x}':y='${y}':d=${frames}:s=${W}x${H}:fps=${FPS}`;
 }
 
