@@ -88,6 +88,9 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 
 /** Where the product sits on the base frame (in output pixels). Captions stay outside this box. */
 export const PRODUCT_BOX = { x: 60, y: 270, w: 600, h: 660 };
+export const MAX_ZOOM = 1.12;
+/** Top of the caption images: below the product even at full zoom (the box inside the image starts 10 px lower). */
+export const CAPTION_Y = Math.ceil(H / 2 + (PRODUCT_BOX.y + PRODUCT_BOX.h - H / 2) * MAX_ZOOM + 14);
 
 /** Background, blurred cover of the photo, plus the product whole and sharp in the middle. */
 export async function drawBaseFrame(photo: string): Promise<Blob> {
@@ -227,7 +230,7 @@ async function drawEndCard(price: string | undefined, cta: string): Promise<Blob
 /** FFmpeg zoompan expressions for each camera move. `n` is the number of frames. */
 export function motionFilter(motion: Motion, frames: number): string {
   const n = Math.max(frames - 1, 1);
-  const zmax = 1.12; // small enough that the zoomed product never reaches the title or the captions
+  const zmax = MAX_ZOOM; // small enough that the zoomed product never reaches the title or the captions
   const zoomIn = `1+${(zmax - 1).toFixed(3)}*on/${n}`;
   const zoomOut = `${zmax}-${(zmax - 1).toFixed(3)}*on/${n}`;
   const center = { x: "iw/2-(iw/zoom/2)", y: "ih/2-(ih/zoom/2)" };
@@ -237,7 +240,7 @@ export function motionFilter(motion: Motion, frames: number): string {
       : motion === "zoom-out"
         ? [zoomOut, center.x, center.y]
         : // pan: a steady 1.12 zoom that drifts from the left edge to the right edge
-          ["1.1", `(iw-iw/zoom)*on/${n}`, center.y];
+          ["1.08", `(iw-iw/zoom)*on/${n}`, center.y]; // 1.08 keeps the drift inside the 60 px side margin
   return `zoompan=z='${z}':x='${x}':y='${y}':d=${frames}:s=${W}x${H}:fps=${FPS}`;
 }
 
@@ -299,7 +302,6 @@ export async function buildAdVideo(input: AdInput, onProgress: (p: number, label
   onProgress(0.06, "Drawing the frames");
   const [base, title, end] = await Promise.all([drawBaseFrame(input.photo), drawTitle(input.productName), drawEndCard(input.price, input.callToAction)]);
   const caps = await Promise.all(input.captions.map((c) => drawCaption(c.text)));
-  const captionTop = PRODUCT_BOX.y + PRODUCT_BOX.h + 24;
 
   await f.writeFile("base.jpg", await fetchFile(base));
   await f.writeFile("voice.wav", await fetchFile(input.audio));
@@ -317,7 +319,7 @@ export async function buildAdVideo(input: AdInput, onProgress: (p: number, label
   };
   f.on("log", onLog);
   try {
-    const args = buildArgs(input, input.captions.map((c) => ({ ...c, y: captionTop })));
+    const args = buildArgs(input, input.captions.map((c) => ({ ...c, y: CAPTION_Y })));
     const code = await f.exec(args);
     if (code !== 0) throw new Error("FFmpeg could not build the video.");
     const data = await f.readFile("ad.mp4");
