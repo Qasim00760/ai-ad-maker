@@ -275,3 +275,14 @@ describe("API", () => {
     expect((await request(a).post("/api/script").send({ product: "leather wallet" })).status).toBe(429);
   });
 });
+
+describe("caption length", () => {
+  it("asks again once when the on-screen lines are whole sentences, then keeps only short ones", async () => {
+    const long = { ...AD, captions: [{ text: "Meet our handmade leather wallet stitched by hand", say: "Meet our handmade leather" }, ...AD.captions.slice(1)] };
+    const generate = fakeGenerate(long);
+    const out = await writeAd({ product: "wallet" }, generate);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(generate.mock.calls[1][0].prompt).toContain("2 to 6 words");
+    expect(out.captions.map((c) => c.text)).toEqual(["Tan, brown, black", "Only Rs 2,500"]);
+  });
+});

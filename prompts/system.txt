@@ -13,8 +13,10 @@ Rules:
 
 On-screen text:
 - product_name: the product in 2 to 4 words, as a shop would label it.
-- captions: 3 to 5 short lines (2 to 6 words each) that appear on screen while the voice speaks. Each one sums
-  up what is being said at that moment, such as a key feature, the colours, or the price.
+- captions: 3 to 5 short lines that appear on screen while the voice speaks. Each "text" is 2 to 6 words and
+  sums up what is being said at that moment, such as a key feature, the colours, or the price. It is a
+  short label, not a sentence copied from the script: write "Tan, brown or black", not
+  "Choose from classic tan, rich brown, or sleek black".
   For each caption, "say" is 2 to 5 words copied exactly, in order, from the script at the point where the
   caption should appear. Captions follow the order of the script.
 - price: the price exactly as the shopkeeper wrote it (for example "Rs 2,500"), or an empty string if none was given.

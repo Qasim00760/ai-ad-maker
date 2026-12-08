@@ -53,6 +53,10 @@ export function checkCaptions(script, captions) {
   return kept;
 }
 
+const MAX_CAPTION_WORDS = 6;
+/** A caption must be short enough to read at a glance. */
+export const captionOk = (text) => text.trim().split(/\s+/).length <= MAX_CAPTION_WORDS;
+
 /** Writes the ad: spoken script, product name, timed captions, price and call to action. */
 export async function writeAd({ product, previousScript }, generate, opts = {}) {
   const [system, template] = await Promise.all([loadPrompt("system.txt"), loadPrompt("script_prompt.txt")]);
@@ -60,15 +64,25 @@ export async function writeAd({ product, previousScript }, generate, opts = {}) 
     ? `\nThe shopkeeper asked for a different take. Do not repeat this earlier script:\n<previous_script>\n${previousScript}\n</previous_script>\n`
     : "";
   const prompt = template.replace("{{product}}", product).replace("{{retry_note}}", retryNote);
-  const out = await generate({ system, prompt, schema: adJsonSchema, temperature: 0.85, thinkingLevel: "LOW" }, opts);
-  const parsed = adSchema.safeParse(out);
-  if (!parsed.success) throw new ModelError("The writer returned an incomplete ad. Try again.", 502);
-  const ad = parsed.data;
+  let ad;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const note =
+      attempt === 0
+        ? ""
+        : "\nYour last answer had on-screen lines that were too long or copied whole sentences from the script. Each caption text must be 2 to 6 words, a short summary such as \"Tan, brown or black\", not a sentence from the script.\n";
+    const out = await generate({ system, prompt: prompt + note, schema: adJsonSchema, temperature: 0.85, thinkingLevel: "LOW" }, opts);
+    const parsed = adSchema.safeParse(out);
+    if (!parsed.success) throw new ModelError("The writer returned an incomplete ad. Try again.", 502);
+    ad = parsed.data;
+    if (ad.captions.every((c) => captionOk(c.text))) break;
+  }
   const script = plainText(ad.script);
+  // Lines that are still too long to read in a moment are left out rather than shown in small text.
+  const short = ad.captions.filter((c) => captionOk(c.text));
   return {
     productName: plainText(ad.product_name),
     script,
-    captions: checkCaptions(script, ad.captions),
+    captions: checkCaptions(script, short.length ? short : ad.captions),
     price: plainText(ad.price),
     callToAction: plainText(ad.call_to_action),
   };
