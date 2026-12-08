@@ -64,7 +64,8 @@ export function createGeminiTts({ apiKey = process.env.GEMINI_API_KEY, client: i
       }
     }
     if (statusOf(lastErr) === 429) throw new ModelError("The Gemini free voice limit was reached too. Wait a minute and try again.", 429);
-    throw new ModelError("The backup voice (Gemini) is not available right now.", 503);
+    const why = statusOf(lastErr) ? ` (${statusOf(lastErr)}: ${String(lastErr?.message ?? "").slice(0, 120)})` : "";
+    throw new ModelError(`The backup voice (Gemini) is not available right now${why}.`, 503);
   }
 
   textToSpeech.providerName = () => "Gemini TTS";

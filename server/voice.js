@@ -12,6 +12,7 @@ export function createVoiceChain(providers) {
   async function speak(script, voice, captions = []) {
     let reason = "";
     let lastErr;
+    const reasons = [];
     for (const p of providers) {
       try {
         const { wav, words } = await p.textToSpeech(script, voice);
@@ -28,10 +29,13 @@ export function createVoiceChain(providers) {
       } catch (err) {
         lastErr = err;
         reason = err.message;
+        reasons.push(`${p.textToSpeech.providerName?.() ?? "voice"}: ${err.message}`);
         console.warn("Voice provider failed, trying the next one", p.textToSpeech.providerName?.(), err.message);
       }
     }
-    throw lastErr ?? new ModelError("No voice provider is configured.", 500);
+    if (!lastErr) throw new ModelError("No voice provider is configured.", 500);
+    // Show why every provider failed, not just the last one.
+    throw new ModelError(reasons.length > 1 ? `No voice service worked. ${reasons.join(" | ")}` : lastErr.message, lastErr.status ?? 503);
   }
   return { speak };
 }
