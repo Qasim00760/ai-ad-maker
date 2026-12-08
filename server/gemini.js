@@ -161,7 +161,8 @@ export function createGeminiGenerator({
     if (status === 429) throw new ModelError("The Gemini free tier limit was reached. Wait a minute and try again.", 429);
     if (BUSY.has(status)) throw new ModelError("Gemini is very busy right now. Wait a minute and try again.", 503);
     if (status === 404) throw new ModelError("No Gemini Flash model is available for this API key.", 502);
-    throw new ModelError("Could not reach Gemini. Try again in a moment.");
+    if (timedOut) throw new ModelError(`Gemini did not answer within ${Math.round(timeoutMs / 1000)} seconds.`, 503);
+    throw new ModelError(`Could not reach Gemini${lastErr ? ` (${status ?? lastErr.name}: ${String(lastErr.message).slice(0, 120)})` : ""}.`);
   }
 
   generate.modelName = () => candidates[0] ?? "";
