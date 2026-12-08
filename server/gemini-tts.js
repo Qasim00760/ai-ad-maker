@@ -38,7 +38,8 @@ export function createGeminiTts({ apiKey = process.env.GEMINI_API_KEY, client: i
 
   async function textToSpeech(script, voice = "female") {
     if (!apiKey && !injected) throw new ModelError("The server has no GEMINI_API_KEY for the backup voice.", 500);
-    client ??= new GoogleGenAI({ apiKey });
+    // SDK 3.x calls the v1 API by default, which rejects JSON schemas, thinking settings and speech settings.
+    client ??= new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
     let lastErr;
     for (const model of (await candidates()).slice(0, 3)) {
       try {

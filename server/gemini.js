@@ -118,7 +118,8 @@ export function createGeminiGenerator({
 
   async function generate(req, { prefer } = {}) {
     if (!apiKey && !injected) throw new ModelError("The server has no GEMINI_API_KEY. Add it to .env or to the hosting settings.", 500);
-    client ??= new GoogleGenAI({ apiKey });
+    // SDK 3.x calls the v1 API by default, which rejects JSON schemas, thinking settings and speech settings.
+    client ??= new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1beta" } });
     // A model that just worked for this user, sent back by the browser, saves a cold server from probing.
     if (prefer && /^gemini-[a-z0-9.-]+$/.test(prefer) && candidates[0] !== prefer) candidates = [prefer, ...candidates.filter((c) => c !== prefer)];
     if (!candidates.length) await listModels();
